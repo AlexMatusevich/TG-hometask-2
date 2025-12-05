@@ -1,0 +1,30 @@
+version: '3.8'
+
+# Development override - use with: docker-compose -f docker-compose.yml -f docker-compose.dev.yml up
+
+services:
+  api:
+    build:
+      target: builder  # Use builder stage for development
+    volumes:
+      - .:/app
+      - /app/node_modules  # Preserve node_modules from container
+    command: npm run dev
+    environment:
+      - NODE_ENV=development
+      - LOG_LEVEL=debug
+    ports:
+      - '${PORT:-3000}:3000'
+      - '9229:9229'  # Node.js debugger port
+
+  # Redis with GUI for development
+  redis-commander:
+    image: rediscommander/redis-commander:latest
+    environment:
+      - REDIS_HOSTS=local:redis:6379
+    ports:
+      - '8081:8081'
+    depends_on:
+      - redis
+    networks:
+      - app-network
